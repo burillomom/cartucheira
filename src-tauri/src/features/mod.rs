@@ -1,0 +1,9 @@
+pub mod diagnostics;
+pub mod homelab;
+pub mod kde_tray;
+pub mod krunner;
+pub mod launcher;
+pub mod mover;
+pub mod saves;
+pub mod storage_xray;
+pub mod trip_planner;

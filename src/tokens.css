@@ -1,0 +1,28 @@
+:root {
+  color-scheme: dark;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 90ms; --dur-short: 140ms; --dur-long: 220ms;
+  --color-error: oklch(67% 0.21 22); --color-success: oklch(81% 0.14 162);
+  --color-ok: oklch(81% 0.14 162); --color-warn: oklch(82% 0.14 75); --color-danger: oklch(67% 0.21 22);
+  --color-overlay: oklch(7% 0.012 270 / 0.82);
+  --color-print-paper: oklch(97% 0.006 96); --color-print-ink: oklch(14% 0.01 255);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); --dur-drawer: 180ms;
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(11% 0.014 268); --color-paper-2: oklch(15% 0.017 268); --color-paper-3: oklch(20% 0.021 268);
+  --color-ink: oklch(96% 0.01 220); --color-ink-2: oklch(85% 0.02 235); --color-muted: oklch(68% 0.024 268);
+  --color-rule: oklch(25% 0.024 275); --color-rule-2: oklch(37% 0.036 285);
+  --color-hatch: oklch(30% 0.04 295 / 0.35);
+  --color-accent: oklch(83% 0.145 202); --color-accent-2: oklch(68% 0.21 302); --color-accent-ink: oklch(11% 0.02 220); --color-focus: oklch(86% 0.15 202);
+  --font-display: "Tektur", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "Tektur", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius-card: 0; --radius-pill: 0; --rule-hair: 1px;
+  --cut-sm: 6px; --cut-md: 10px;
+  --shadow-card: 0 24px 48px -24px oklch(4% 0.006 255 / 0.85);
+  --tracking-display: -0.02em; --display-weight: 600; --display-stretch: 100%;
+}

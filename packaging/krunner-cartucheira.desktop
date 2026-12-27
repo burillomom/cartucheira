@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Cartucheira
+Comment=Busca seus jogos em SSDs internos e externos direto no KRunner
+Icon=drive-removable-media
+Type=Service
+X-KDE-ServiceTypes=Plasma/Runner
+X-Plasma-API=DBus
+X-Plasma-DBusRunner-Service=io.cartucheira.KRunner
+X-Plasma-DBusRunner-Path=/krunner
+X-Plasma-Runner-Min-Letter-Count=2

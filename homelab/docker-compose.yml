@@ -1,0 +1,15 @@
+services:
+  cartucheira-server:
+    build: .
+    container_name: cartucheira-server
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8770}:8765"
+    environment:
+      - DATA_DIR=/data
+      - CARTUCHEIRA_TOKEN=${CARTUCHEIRA_TOKEN:-}
+      - ALERT_WEBHOOK_URL=${ALERT_WEBHOOK_URL:-}
+      - MAX_SNAPSHOTS_PER_GAME=${MAX_SNAPSHOTS_PER_GAME:-20}
+      - TZ=${TZ:-America/Sao_Paulo}
+    volumes:
+      - "${NAS_DATA_DIR:-./data}:/data"

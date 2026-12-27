@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Cartucheira
+Comment=Gerenciador de jogos em SSDs externos para Steam Console Mode (Fedora + KDE)
+Exec=cartucheira
+Icon=cartucheira
+Terminal=false
+Type=Application
+Categories=Game;Utility;
+StartupWMClass=Cartucheira
+Keywords=ssd;jogos;steam;heroic;hydra;emulador;cartucheira;

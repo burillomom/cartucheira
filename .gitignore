@@ -1,0 +1,21 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+src-tauri/target/
+
+# Local secrets & runtime state
+.env
+*.db
+*.db-*
+*.bak
+*.tar.zst
+*.part
+
+# Python
+__pycache__/
+.venv/
+*.pyc
+
+# Local tooling / drafts
+.hallmark/
+POST_PUBLICACAO.md

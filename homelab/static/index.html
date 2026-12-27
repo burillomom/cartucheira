@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Painel homelab da Cartucheira para SSDs externos, Cold Storage e snapshots de save." />
+  <title>Cartucheira Homelab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Tektur:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Hallmark · shape: app screen · theme: custom · idea: "Tactical Cyber-Deck cartridge rack for external game SSDs" · vibe: "obsidian carbon, electric cyan, cyber violet, chamfered hardware" · posture: committed · axes: dark/display-condensed/cool · contrast: pass · v2.0.0 */
+    /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · aligned homelab web UI to the Obsidian Carbon + Electric Cyan + Cyber Violet Cyber-Deck identity with two-tone SVG cartridge mark and zero gradients */
+    :root {
+      color-scheme: dark;
+      --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px;
+      --color-paper: oklch(11% 0.014 268);
+      --color-paper-2: oklch(15% 0.017 268);
+      --color-paper-3: oklch(20% 0.021 268);
+      --color-ink: oklch(96% 0.01 220);
+      --color-ink-2: oklch(85% 0.02 235);
+      --color-muted: oklch(68% 0.024 268);
+      --color-rule: oklch(25% 0.024 275);
+      --color-rule-2: oklch(37% 0.036 285);
+      --color-hatch: oklch(30% 0.04 295 / 0.35);
+      --color-accent: oklch(83% 0.145 202);
+      --color-accent-2: oklch(68% 0.21 302);
+      --color-accent-ink: oklch(11% 0.02 220);
+      --color-focus: oklch(86% 0.15 202);
+      --color-ok: oklch(81% 0.14 162);
+      --color-overlay: oklch(7% 0.012 270 / 0.82);
+      --shadow-card: 0 24px 48px -24px oklch(4% 0.006 255 / 0.85);
+      --font-display: "Tektur", ui-sans-serif, system-ui, sans-serif;
+      --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-micro: 90ms;
+      --dur-short: 140ms;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; scrollbar-color: var(--color-muted) var(--color-paper); }
+    body {
+      font-family: var(--font-body);
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      line-height: 1.5;
+      caret-color: var(--color-accent);
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: color-mix(in oklab, var(--color-accent) 24%, transparent); color: var(--color-ink); }
+    button:disabled, input:disabled, select:disabled { opacity: 0.55; cursor: not-allowed; }
+    :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+    .wrap { max-width: 1200px; margin-inline: auto; padding-inline: var(--space-lg); }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background-color: var(--color-paper);
+      border-top: 2px solid var(--color-accent-2);
+      border-bottom: 1px solid var(--color-rule);
+    }
+    .brand { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-sm); }
+    .wordmark-wrap { display: inline-flex; align-items: center; gap: var(--space-xs); color: var(--color-ink); }
+    .wordmark { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; font-size: 1.25rem; line-height: 1; }
+    .wordmark-tag { font-family: var(--font-body); font-size: 0.75rem; font-weight: 500; color: var(--color-accent-2); }
+    .status { font-size: 0.75rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+    .status.ok { color: var(--color-ok); }
+    nav { display: flex; gap: var(--space-2xs); overflow-x: auto; border-top: 1px solid var(--color-rule); }
+    nav button {
+      border: none; border-bottom: 2px solid transparent; background: transparent; color: var(--color-muted);
+      padding: var(--space-sm) var(--space-md); font: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; white-space: nowrap;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    nav button:hover { color: var(--color-ink); }
+    nav button.active { color: var(--color-ink); border-bottom-color: var(--color-accent); }
+    main { max-width: 1200px; margin-inline: auto; padding: var(--space-xl) var(--space-lg); }
+    h2 { margin: 0; font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; font-size: 1.65rem; line-height: 1.05; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+    .row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; }
+    .muted { color: var(--color-muted); font-size: 0.8125rem; }
+    .num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+    .bays { display: grid; gap: 0; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); border-top: 1px solid var(--color-rule); border-left: 1px solid var(--color-rule); margin-top: var(--space-md); }
+    .bay { padding: var(--space-md); border-right: 1px solid var(--color-rule); border-bottom: 1px solid var(--color-rule); border-top: 2px solid var(--color-ok); background-color: var(--color-paper-2); }
+    .bay.offline { border-top-color: transparent; background-color: var(--color-paper); background-image: repeating-linear-gradient(-45deg, transparent 0 8px, var(--color-hatch) 8px 9px); opacity: 0.78; }
+    .meter { height: 3px; background-color: var(--color-rule-2); overflow: hidden; margin-top: var(--space-sm); }
+    .meter > div { height: 100%; background-color: var(--color-accent); transform-origin: left center; }
+    input[type="text"], input[type="password"], select {
+      height: 36px; padding-inline: var(--space-sm); border: 1px solid var(--color-rule-2);
+      background-color: var(--color-paper); color: var(--color-ink); font: inherit; font-size: 0.875rem;
+    }
+    .btn {
+      height: 36px; padding-inline: var(--space-md); border: 1px solid transparent; font: inherit; font-size: 0.8125rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; background-color: var(--color-accent); color: var(--color-accent-ink);
+      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover { background-color: var(--color-ink); }
+    .btn:active { transform: scale(0.98); }
+    .btn.secondary { background-color: transparent; border-color: var(--color-rule-2); color: var(--color-ink); clip-path: none; font-weight: 500; }
+    .btn.secondary:hover { background-color: var(--color-paper-3); }
+    table { width: 100%; border-collapse: collapse; margin-top: var(--space-md); font-size: 0.875rem; }
+    th { text-align: left; font-size: 0.75rem; font-weight: 500; color: var(--color-muted); padding: var(--space-sm); border-bottom: 1px solid var(--color-rule-2); white-space: nowrap; }
+    td { padding: var(--space-sm); border-bottom: 1px solid var(--color-rule); }
+    .ok-text { color: var(--color-ok); }
+    .toast {
+      position: fixed; bottom: var(--space-lg); right: var(--space-lg);
+      background-color: var(--color-paper-3); color: var(--color-ink); border-left: 2px solid var(--color-accent);
+      padding: var(--space-sm) var(--space-md); font-size: 0.875rem; display: none; z-index: 50; box-shadow: var(--shadow-card);
+    }
+    .modal-bg { position: fixed; inset: 0; background-color: var(--color-overlay); display: none; align-items: center; justify-content: center; padding: var(--space-md); z-index: 60; }
+    .modal { max-width: 380px; width: 100%; background-color: var(--color-paper-2); padding: var(--space-lg); box-shadow: var(--shadow-card); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <span class="wordmark-wrap">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M4 3H22L28 9V29H4V18H7V13H4V3Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="miter" />
+            <path d="M22 3L28 9H22V3Z" fill="var(--color-accent-2)" />
+            <path d="M9 11H18M10 14.5H23M9 18H19" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+            <rect x="8" y="22.5" width="2.5" height="4" fill="var(--color-accent)" />
+            <rect x="12.5" y="22.5" width="2.5" height="4" fill="var(--color-accent)" />
+            <rect x="17" y="22.5" width="2.5" height="4" fill="var(--color-accent)" />
+            <rect x="21.5" y="22.5" width="2.5" height="4" fill="var(--color-accent)" />
+          </svg>
+          <h1 class="wordmark">Cartucheira</h1>
+          <span class="wordmark-tag">NAS</span>
+        </span>
+        <span id="healthBadge" class="status">Conectando…</span>
+      </div>
+      <nav aria-label="Seções do homelab">
+        <button type="button" class="active" data-tab="drives">Drives e jogos</button>
+        <button type="button" data-tab="cold">Cold Storage</button>
+        <button type="button" data-tab="saves">Save Cloud</button>
+        <button type="button" data-tab="queue">Fila remota</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content"><p class="muted">Carregando dados do homelab…</p></main>
+  <div id="toast" class="toast" role="status"></div>
+
+  <div id="authModal" class="modal-bg">
+    <div class="modal">
+      <h2 style="font-size:1.35rem;margin-bottom:8px">Token de acesso</h2>
+      <p class="muted" style="margin-bottom:16px">Este servidor exige token Bearer para exibir sua coleção.</p>
+      <input id="tokenInput" type="password" style="width:100%" placeholder="CARTUCHEIRA_TOKEN" />
+      <div style="margin-top:16px;display:flex;justify-content:flex-end">
+        <button type="button" class="btn" onclick="saveToken()">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let state = { tab: "drives", catalog: null, snapshots: [], queue: [], health: null, search: "" };
+    const getToken = () => localStorage.getItem("cb_token") || "";
+
+    function fmtBytes(b) {
+      if (!b || b <= 0) return "—";
+      const u = ["B", "KB", "MB", "GB", "TB"];
+      let i = 0, v = b;
+      while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+      return `${v >= 100 || i === 0 ? v.toFixed(0) : v.toFixed(1)}\u00a0${u[i]}`;
+    }
+    function fmtDate(iso) {
+      if (!iso) return "—";
+      return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 3200);
+    }
+    async function api(path, opts = {}) {
+      const headers = Object.assign({}, opts.headers || {});
+      const tok = getToken();
+      if (tok) headers["Authorization"] = "Bearer " + tok;
+      const res = await fetch(path, Object.assign({}, opts, { headers }));
+      if (res.status === 401) {
+        document.getElementById("authModal").style.display = "flex";
+        throw new Error("Autenticação necessária");
+      }
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+    function saveToken() {
+      localStorage.setItem("cb_token", document.getElementById("tokenInput").value.trim());
+      document.getElementById("authModal").style.display = "none";
+      loadAll();
+    }
+
+    async function loadAll() {
+      try {
+        const h = await fetch("/api/health").then(r => r.json());
+        state.health = h;
+        const badge = document.getElementById("healthBadge");
+        badge.textContent = `Online, ${fmtBytes(h.disk_free_bytes)} livres`;
+        badge.className = "status ok";
+        if (h.auth_required && !getToken()) {
+          document.getElementById("authModal").style.display = "flex";
+          return;
+        }
+        const [catalog, snapshots, queue] = await Promise.all([
+          api("/api/catalog"),
+          api("/api/saves/snapshots"),
+          api("/api/queue"),
+        ]);
+        state.catalog = catalog;
+        state.snapshots = snapshots;
+        state.queue = queue;
+        render();
+      } catch (e) {
+        document.getElementById("healthBadge").textContent = "Indisponível";
+        document.getElementById("content").innerHTML = `<p class="muted">${e.message}</p>`;
+      }
+    }
+
+    async function enqueueRestore(archiveId, title) {
+      const sel = document.getElementById(`target_${archiveId}`);
+      const targetDriveId = sel ? sel.value : "internal";
+      await api("/api/queue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action_type: "restore_cold_archive",
+          payload: { archive_id: archiveId, title, target_drive_id: targetDriveId },
+        }),
+      });
+      toast(`Restauração de "${title}" enfileirada.`);
+      loadAll();
+    }
+
+    async function enqueueSaveBackup() {
+      await api("/api/queue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action_type: "run_save_backup", payload: {} }),
+      });
+      toast("Pedido de backup enviado para o PC.");
+      loadAll();
+    }
+
+    function render() {
+      const root = document.getElementById("content");
+      const cat = state.catalog || { drives: [], games: [], cold_archives: [], disk: {} };
+      const disk = cat.disk || {};
+      const diskRatio = disk.total_bytes ? Math.min(1, disk.used_bytes / disk.total_bytes) : 0;
+
+      if (state.tab === "drives") {
+        const q = state.search.toLowerCase();
+        const games = (cat.games || []).filter(g =>
+          !q || g.title.toLowerCase().includes(q) || (g.drive_nickname || "").toLowerCase().includes(q)
+        );
+        root.innerHTML = `
+          <div class="row">
+            <h2>Drives</h2>
+            <span class="muted num">Atualizado ${fmtDate(cat.updated_at)}</span>
+          </div>
+          <div class="bays">
+            ${(cat.drives || []).map(d => {
+              const ratio = d.total_bytes ? Math.min(1, d.used_bytes / d.total_bytes) : 0;
+              return `<div class="bay ${d.is_online ? '' : 'offline'}">
+                <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline">
+                  <strong style="font-size:.9375rem;font-weight:500">${d.nickname}</strong>
+                  <span class="muted ${d.is_online ? 'ok-text' : ''}" style="font-size:.75rem">${d.is_online ? 'Conectado' : 'Offline'}</span>
+                </div>
+                <div class="muted num" style="margin-top:4px;font-size:.75rem">${d.bay_code || 'EXT'} ${(d.drive_type || '').toUpperCase()}</div>
+                <div class="meter"><div style="transform:scaleX(${ratio})"></div></div>
+                <div style="display:flex;justify-content:space-between;margin-top:6px" class="muted num">
+                  <span>${d.total_bytes ? `${fmtBytes(d.used_bytes)} de ${fmtBytes(d.total_bytes)}` : 'Na gaveta'}</span>
+                  <span>${d.game_count || 0} jogos</span>
+                </div>
+              </div>`;
+            }).join("") || '<p class="muted" style="padding:16px">Nenhum catálogo sincronizado ainda.</p>'}
+          </div>
+          <div class="row" style="margin-top:40px">
+            <h2>Biblioteca (${games.length})</h2>
+            <input type="text" placeholder="Buscar jogo ou drive…" value="${state.search}" oninput="state.search=this.value;render();" style="min-width:240px" />
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>Jogo</th><th>Drive</th><th>Estado</th><th>Tamanho</th></tr></thead>
+              <tbody>
+                ${games.map(g => `<tr>
+                  <td style="font-weight:500">${g.title}</td>
+                  <td class="muted">${g.drive_nickname || g.drive_bay_code || 'EXT'}</td>
+                  <td class="${g.is_online ? 'ok-text' : 'muted'}">${g.is_online ? 'Conectado' : 'Offline'}</td>
+                  <td class="num muted">${fmtBytes(g.size_bytes)}</td>
+                </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (state.tab === "cold") {
+        const drives = (cat.drives || []).filter(d => d.total_bytes > 0 || d.is_internal);
+        root.innerHTML = `
+          <div class="row">
+            <h2>Cold Storage</h2>
+            <span class="muted num">${fmtBytes(disk.used_bytes)} de ${fmtBytes(disk.total_bytes)}</span>
+          </div>
+          <div class="meter" style="margin-top:16px"><div style="transform:scaleX(${diskRatio})"></div></div>
+          <div style="overflow-x:auto;margin-top:16px">
+            <table>
+              <thead><tr><th>Jogo</th><th>Comprimido</th><th>Original</th><th>Destino</th><th></th></tr></thead>
+              <tbody>
+                ${(cat.cold_archives || []).map(a => `<tr>
+                  <td style="font-weight:500">${a.title}</td>
+                  <td class="num">${fmtBytes(a.compressed_size_bytes)}</td>
+                  <td class="num muted">${fmtBytes(a.original_size_bytes)}</td>
+                  <td><select id="target_${a.id}">${drives.map(d => `<option value="${d.id}">${d.nickname}</option>`).join("") || '<option value="internal">SSD Interno</option>'}</select></td>
+                  <td style="text-align:right"><button type="button" class="btn secondary" onclick="enqueueRestore('${a.id}','${a.title.replace(/'/g, "\\'")}')">Restaurar no PC</button></td>
+                </tr>`).join("") || '<tr><td colspan="5" class="muted">Nenhum jogo arquivado no NAS ainda.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (state.tab === "saves") {
+        root.innerHTML = `
+          <div class="row">
+            <h2>Save Cloud</h2>
+            <button type="button" class="btn" onclick="enqueueSaveBackup()">Pedir backup no PC</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>Conjunto</th><th>Nota</th><th>Data</th><th>Tamanho</th><th></th></tr></thead>
+              <tbody>
+                ${state.snapshots.map(s => {
+                  const tokParam = getToken() ? `?token=${encodeURIComponent(getToken())}` : "";
+                  return `<tr>
+                    <td style="font-weight:500">${s.game_title}</td>
+                    <td class="muted">${s.note || 'Snapshot'}</td>
+                    <td class="num muted">${fmtDate(s.created_at)}</td>
+                    <td class="num">${fmtBytes(s.size_bytes)}</td>
+                    <td style="text-align:right"><a class="btn secondary" style="display:inline-flex;align-items:center;text-decoration:none" href="/api/saves/snapshots/${s.id}/download${tokParam}">Baixar</a></td>
+                  </tr>`;
+                }).join("") || '<tr><td colspan="5" class="muted">Nenhum snapshot enviado ainda.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        root.innerHTML = `
+          <div class="row">
+            <h2>Fila remota</h2>
+            <button type="button" class="btn secondary" onclick="loadAll()">Atualizar</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>Ação</th><th>Detalhes</th><th>Data</th><th>Estado</th></tr></thead>
+              <tbody>
+                ${state.queue.map(q => `<tr>
+                  <td style="font-weight:500">${q.action_type}</td>
+                  <td class="muted">${q.payload_json}</td>
+                  <td class="num muted">${fmtDate(q.created_at)}</td>
+                  <td class="${q.status === 'done' ? 'ok-text' : 'muted'}">${q.status}</td>
+                </tr>`).join("") || '<tr><td colspan="4" class="muted">Nenhuma ação pendente.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    document.querySelectorAll("nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.tab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    loadAll();
+    setInterval(loadAll, 20000);
+  </script>
+</body>
+</html>
